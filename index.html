@@ -2,73 +2,42 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Minecraft Online</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Minecraft</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  html,body{width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:'Segoe UI',system-ui,sans-serif;color:#fff}
-  #c{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
-
-  #crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff;opacity:.75;pointer-events:none;text-shadow:0 0 3px #000;z-index:5;font-weight:bold}
-
-  #hud{position:fixed;left:10px;top:10px;font-size:12px;line-height:1.5;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px;z-index:6;pointer-events:none;font-variant-numeric:tabular-nums}
-
-  #hotbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:rgba(0,0,0,.4);border-radius:10px;z-index:8;backdrop-filter:blur(4px)}
-  .slot{width:44px;height:44px;border:2px solid rgba(255,255,255,.25);border-radius:6px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.12s}
-  .slot canvas{width:34px;height:34px;image-rendering:pixelated;pointer-events:none}
-  .slot.sel{border-color:#fff;background:rgba(255,255,255,.28);transform:scale(1.08)}
-
-  #mobile{display:none}
-  #joy{position:fixed;left:24px;bottom:80px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);z-index:9;touch-action:none}
-  #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid rgba(255,255,255,.7)}
-  #btns{position:fixed;right:18px;bottom:80px;display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:9}
-  #btns button{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font-size:24px;line-height:1;touch-action:none;backdrop-filter:blur(4px)}
-  #btns button:active{background:rgba(255,255,255,.35)}
-
-  #menu{position:fixed;inset:0;background:linear-gradient(160deg,#1d2b3a,#0d141c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:50;padding:20px;overflow-y:auto}
-  #menu h1{font-size:clamp(26px,7vw,52px);letter-spacing:2px;text-shadow:0 0 24px #4fa3ff88,4px 4px 0 #0006;margin-bottom:4px;text-align:center}
-  #menu p{opacity:.65;font-size:13px;text-align:center;max-width:460px;line-height:1.6}
-  .btn{padding:14px 34px;font-size:17px;font-weight:600;border:none;border-radius:10px;cursor:pointer;
-       background:linear-gradient(#5aa64a,#3d7a31);color:#fff;box-shadow:0 4px 0 #24471d,0 6px 18px #0006;transition:.1s}
-  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #24471d}
-  .btn.blue{background:linear-gradient(#4a86c8,#2f5e94);box-shadow:0 4px 0 #1c3a5c,0 6px 18px #0006}
-  .btn.blue:active{box-shadow:0 1px 0 #1c3a5c}
-  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
-  input{width:150px;padding:12px;border-radius:9px;border:2px solid #ffffff33;background:#00000055;color:#fff;font-size:16px;text-align:center;letter-spacing:3px;text-transform:uppercase;outline:none}
-  input:focus{border-color:#4fa3ff}
-  #mpInfo{font-size:13px;color:#8fd1ff;min-height:18px;text-align:center}
-  .hidden{display:none!important}
+  body{margin:0;overflow:hidden;background:#87CEEB;font-family:sans-serif;user-select:none;-webkit-user-select:none}
+  #c{display:block;width:100vw;height:100vh;touch-action:none}
+  #ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+  #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:24px;font-weight:bold;text-shadow:0 0 2px #000;opacity:.8}
+  #hotbar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:#0008;border-radius:8px;pointer-events:auto}
+  .slot{width:40px;height:40px;border:2px solid #fff3;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .slot.sel{border-color:#fff;background:#fff2}
+  #menu{position:fixed;inset:0;background:#1d2b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;color:#fff;gap:20px}
+  button{padding:15px 40px;font-size:20px;border:none;border-radius:8px;background:#5aa64a;color:#fff;cursor:pointer;box-shadow:0 4px #24471d}
+  button:active{transform:translateY(4px);box-shadow:0 0 #24471d}
+  #joy{position:absolute;left:20px;bottom:20px;width:100px;height:100px;border-radius:50%;background:#fff2;display:none;pointer-events:auto;touch-action:none}
+  #knob{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff8}
+  #mBtns{position:absolute;right:20px;bottom:20px;display:none;grid-template-columns:1fr 1fr;gap:10px;pointer-events:auto}
+  #mBtns button{padding:15px;font-size:18px;border-radius:50%}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="crosshair" class="hidden">+</div>
-<div id="hud" class="hidden"></div>
-<div id="hotbar" class="hidden"></div>
-
-<div id="mobile" class="hidden">
-  <div id="joy"><div id="joyKnob"></div></div>
-  <div id="btns">
+<div id="ui">
+  <div id="cross">+</div>
+  <div id="hotbar"></div>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="mBtns">
     <button id="btnJump">⤒</button>
     <button id="btnFly">✈</button>
     <button id="btnBreak">⛏</button>
     <button id="btnPlace">▣</button>
   </div>
 </div>
-
 <div id="menu">
-  <h1>MINECRAFT ONLINE</h1>
-  <p>WASD — движение · Мышь — обзор · ЛКМ — сломать · ПКМ — поставить · Пробел — прыжок · Shift — бег · F — полёт · 1-9 — блоки</p>
-  <div class="row"><button class="btn" id="btnPlay">ИГРАТЬ</button></div>
-  <div class="row">
-    <button class="btn blue" id="btnHost">Создать онлайн-мир</button>
-    <input id="roomInput" maxlength="4" placeholder="КОД">
-    <button class="btn blue" id="btnJoin">Войти</button>
-  </div>
-  <div id="mpInfo"></div>
+  <h1>MINECRAFT</h1>
+  <button id="btnPlay">ИГРАТЬ</button>
 </div>
-
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -76,281 +45,344 @@
 <script type="module">
 import * as THREE from 'three';
 
-/* =========================================================================
-   1. КОНСТАНТЫ И БЛОКИ
-   ========================================================================= */
-const CHUNK = 16, HEIGHT = 64, SEA = 22;
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-let RENDER_DIST = IS_MOBILE ? 3 : 4;
-let AO_ON = !IS_MOBILE;
+const CHUNK_SIZE = 16, RADIUS = 3;
+let scene, camera, renderer, yaw = 0, pitch = 0, lastTime = 0;
+let currentBlock = 1;
+const keys = {};
+const world = new Map();
+const chunks = new Map();
+const texAtlas = document.createElement('canvas');
+texAtlas.width = texAtlas.height = 64;
+const ctx = texAtlas.getContext('2d');
 
-const B = { GRASS:1, DIRT:2, STONE:3, COBBLE:4, SAND:5, WATER:6, LOG:7, LEAVES:8,
-            PLANKS:9, GLASS:10, BEDROCK:11, SNOW:12, BRICK:13, GRAVEL:14 };
+function drawTex(id, colors) {
+  const ox = (id % 4) * 16, oy = Math.floor(id / 4) * 16;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const n = Math.random() * 20 - 10;
+    ctx.fillStyle = `rgb(${Math.max(0,c[0]+n)},${Math.max(0,c[1]+n)},${Math.max(0,c[2]+n)})`;
+    ctx.fillRect(ox+x, oy+y, 1, 1);
+  }
+}
+drawTex(0, [[90,150,60]]); drawTex(1, [[130,90,60]]);
+for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) {
+  const n = Math.random() * 20 - 10;
+  ctx.fillStyle = `rgb(${90+n},${150+n},${60+n})`;
+  ctx.fillRect(x, y, 1, 1);
+}
+drawTex(2, [[130,90,60]]); drawTex(3, [[120,120,120]]);
+drawTex(4, [[100,70,40]]); drawTex(5, [[150,110,70]]);
+drawTex(6, [[60,120,40]]); drawTex(7, [[220,210,160]]);
+drawTex(8, [[50,100,200]]); ctx.clearRect(16, 32, 16, 16);
+drawTex(10, [[170,130,80]]); drawTex(11, [[150,70,60]]);
+const tex = new THREE.CanvasTexture(texAtlas);
+tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
 
-const BLOCK = {
-  [B.GRASS]:  { top:0, bottom:2, side:1 },
-  [B.DIRT]:   { all:2 },
-  [B.STONE]:  { all:3 },
-  [B.COBBLE]: { all:4 },
-  [B.SAND]:   { all:5 },
-  [B.WATER]:  { all:6 },
-  [B.LOG]:    { top:8, bottom:8, side:7 },
-  [B.LEAVES]: { all:9 },
-  [B.PLANKS]: { all:10 },
-  [B.GLASS]:  { all:11 },
-  [B.BEDROCK]:{ all:12 },
-  [B.SNOW]:   { all:13 },
-  [B.BRICK]:  { all:14 },
-  [B.GRAVEL]: { all:15 },
+const BLOCKS = {
+  1: { top: 0, side: 1, bottom: 2 }, 2: { all: 2 }, 3: { all: 3 },
+  4: { top: 5, side: 4, bottom: 5 }, 5: { all: 10 }, 6: { all: 6 },
+  7: { all: 7 }, 8: { all: 8 }, 9: { all: 9 }, 10: { all: 11 }
 };
 
-const isOpaque = id => id !== 0 && id !== B.WATER && id !== B.GLASS;
-const isSolid  = id => id !== 0 && id !== B.WATER;
+function getKey(x,y,z) { return `${x},${y},${z}`; }
+function getBlock(x,y,z) { return world.get(getKey(x,y,z)) || 0; }
+function setBlock(x,y,z,id) { if (id === 0) world.delete(getKey(x,y,z)); else world.set(getKey(x,y,z), id); }
 
-/* =========================================================================
-   2. ХЕШИ И ШУМ
-   ========================================================================= */
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-
-function hash2(x, y, s){
-  let h = Math.imul(x|0, 0x27d4eb2d) ^ Math.imul(y|0, 0x165667b1) ^ Math.imul(s|0, 0x9e3779b1);
-  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-function hash3(x, y, z, s){
-  let h = Math.imul(x|0, 0x27d4eb2d) ^ Math.imul(y|0, 0x165667b1) ^ Math.imul(z|0, 0x2545f491) ^ Math.imul(s|0, 0x9e3779b1);
-  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-const smooth = t => t*t*(3-2*t);
-
-function noise2(x, y, s){
-  const xi = Math.floor(x), yi = Math.floor(y);
-  const u = smooth(x - xi), v = smooth(y - yi);
-  const a = hash2(xi, yi, s),   b = hash2(xi+1, yi, s);
-  const c = hash2(xi, yi+1, s), d = hash2(xi+1, yi+1, s);
-  return (a*(1-u)+b*u)*(1-v) + (c*(1-u)+d*u)*v;
-}
-function fbm2(x, y, s, oct){
-  let v = 0, amp = 0.5, f = 1, norm = 0;
-  for (let i = 0; i < oct; i++){ v += amp * noise2(x*f, y*f, s + i*37); norm += amp; f *= 2; amp *= 0.5; }
-  return v / norm;
-}
-function noise3(x, y, z, s){
-  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-  const u = smooth(x-xi), v = smooth(y-yi), w = smooth(z-zi);
-  const c000 = hash3(xi,yi,zi,s),       c100 = hash3(xi+1,yi,zi,s);
-  const c010 = hash3(xi,yi+1,zi,s),     c110 = hash3(xi+1,yi+1,zi,s);
-  const c001 = hash3(xi,yi,zi+1,s),     c101 = hash3(xi+1,yi,zi+1,s);
-  const c011 = hash3(xi,yi+1,zi+1,s),   c111 = hash3(xi+1,yi+1,zi+1,s);
-  const x00 = c000*(1-u)+c100*u, x10 = c010*(1-u)+c110*u;
-  const x01 = c001*(1-u)+c101*u, x11 = c011*(1-u)+c111*u;
-  const y0 = x00*(1-v)+x10*v, y1 = x01*(1-v)+x11*v;
-  return y0*(1-w)+y1*w;
+function noise(x, z) {
+  return (Math.sin(x*0.1) + Math.sin(z*0.1) + Math.sin(x*0.05 + z*0.05) + 3) / 6;
 }
 
-/* =========================================================================
-   3. ПРОЦЕДУРНЫЕ ТЕКСТУРЫ (АТЛАС 256x256 = 16x16 тайлов по 16px)
-   ========================================================================= */
-let atlasCanvas = null;
-function makeAtlas(){
-  const S = 16, N = 16;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = S * N;
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  const rnd = mulberry32(1337);
-
-  const px = (x, y, r, g, b, a=255) => {
-    ctx.fillStyle = `rgba(${r|0},${g|0},${b|0},${a/255})`;
-    ctx.fillRect(x, y, 1, 1);
-  };
-  const at = i => [ (i % N) * S, Math.floor(i / N) * S ];
-  const tile = (i, fn) => { const [ox, oy] = at(i); fn(ox, oy); };
-
-  // 0 — трава сверху
-  tile(0, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*34; px(ox+x,oy+y, 92+n, 154+n, 62+n); } });
-  // 1 — трава сбоку
-  tile(1, (ox, oy) => {
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-      const n = (rnd()-0.5)*26;
-      if (y < 4 + (rnd()*2|0)) px(ox+x,oy+y, 92+n, 154+n, 62+n);
-      else px(ox+x,oy+y, 134+n, 96+n, 66+n);
-    }
-  });
-  // 2 — земля
-  tile(2, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*30; px(ox+x,oy+y, 132+n, 94+n, 64+n); } });
-  // 3 — камень
-  tile(3, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*34; px(ox+x,oy+y, 128+n, 128+n, 130+n); } });
-  // 4 — булыжник
-  tile(4, (ox, oy) => {
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*44; px(ox+x,oy+y, 118+n, 118+n, 120+n); }
-    for (let i=0;i<16;i++){
-      const sx = rnd()*S|0, sy = rnd()*S|0, w = 2+(rnd()*3|0), h = 2+(rnd()*2|0);
-      for (let y=0;y<h;y++) for (let x=0;x<w;x++){
-        const d = (rnd()-0.5)*30;
-        px(ox+(sx+x)%S, oy+(sy+y)%S, 150+d, 150+d, 152+d);
-      }
-    }
-  });
-  // 5 — песок
-  tile(5, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*22; px(ox+x,oy+y, 222+n, 208+n, 158+n); } });
-  // 6 — вода
-  tile(6, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*20; px(ox+x,oy+y, 48+n, 108+n, 200+n); } });
-  // 7 — бревно сбоку
-  tile(7, (ox, oy) => {
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-      const n = (rnd()-0.5)*22 + Math.sin(x*1.7)*10;
-      px(ox+x,oy+y, 106+n, 76+n, 44+n);
-    }
-  });
-  // 8 — бревно сверху (годовые кольца)
-  tile(8, (ox, oy) => {
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-      const d = Math.hypot(x-7.5, y-7.5);
-      const ring = Math.sin(d*2.2) * 14;
-      const n = (rnd()-0.5)*14;
-      px(ox+x,oy+y, 150+ring+n, 116+ring+n, 74+ring+n);
-    }
-  });
-  // 9 — листва
-  tile(9, (ox, oy) => {
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-      const n = (rnd()-0.5)*50;
-      const dark = rnd() < 0.18 ? -30 : 0;
-      px(ox+x,oy+y, 62+n+dark, 122+n+dark, 46+n+dark);
-    }
-  });
-  // 10 — доски
-  tile(10, (ox, oy) => {
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-      const n = (rnd()-0.5)*16;
-      const line = (y % 5 === 0) ? -34 : 0;
-      px(ox+x,oy+y, 178+n+line, 140+n+line, 84+n+line);
-    }
-  });
-  // 11 — стекло
-  tile(11, (ox, oy) => {
-    ctx.clearRect(ox, oy, S, S);
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-      const edge = (x===0||y===0||x===S-1||y===S-1);
-      if (edge) px(ox+x,oy+y, 205, 232, 245, 190);
-      else if ((x+y)%9===0 || (x+y)%13===0) px(ox+x,oy+y, 220, 245, 255, 60);
-      else px(ox+x,oy+y, 200, 235, 250, 18);
-    }
-  });
-  // 12 — бедрок
-  tile(12, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*60; px(ox+x,oy+y, 60+n, 60+n, 64+n); } });
-  // 13 — снег
-  tile(13, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*16; px(ox+x,oy+y, 244+n, 248+n, 255+n); } });
-  // 14 — кирпич
-  tile(14, (ox, oy) => {
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-      const row = (y / 4) | 0;
-      const off = (row % 2) * 4;
-      const mortar = (y % 4 === 0) || ((x + off) % 8 === 0);
-      const n = (rnd()-0.5)*18;
-      if (mortar) px(ox+x,oy+y, 200+n, 196+n, 190+n);
-      else px(ox+x,oy+y, 158+n, 74+n, 60+n);
-    }
-  });
-  // 15 — гравий
-  tile(15, (ox, oy) => {
-    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
-      const n = (rnd()-0.5)*70;
-      const base = 120 + n;
-      px(ox+x,oy+y, base, base*0.96, base*0.9);
-    }
-  });
-
-  return cv;
+function generateTree(x, y, z) {
+  for (let i = 0; i < 4; i++) setBlock(x, y + i, z, 4);
+  for (let dx = -2; dx <= 2; dx++) for (let dy = 3; dy <= 5; dy++) for (let dz = -2; dz <= 2; dz++)
+    if (Math.hypot(dx, dy-4, dz) < 2.5 && getBlock(x+dx, y+dy, z+dz) === 0) setBlock(x+dx, y+dy, z+dz, 6);
 }
 
-/* =========================================================================
-   4. СЦЕНА, КАМЕРА, СВЕТ
-   ========================================================================= */
-const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.08, 800);
-camera.rotation.order = 'YXZ';
-scene.add(camera);
-
-const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x4a6b3a, 0.95);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff2d0, 0.85);
-sun.position.set(60, 120, 40);
-scene.add(sun);
-
-atlasCanvas = makeAtlas();
-const atlas = new THREE.CanvasTexture(atlasCanvas);
-atlas.magFilter = THREE.NearestFilter;
-atlas.minFilter = THREE.NearestFilter;
-atlas.generateMipmaps = false;
-atlas.colorSpace = THREE.SRGBColorSpace;
-
-const matOpaque = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true });
-const matTrans  = new THREE.MeshLambertMaterial({
-  map: atlas, vertexColors: true, transparent: true, opacity: 0.75,
-  depthWrite: false, side: THREE.DoubleSide
-});
-
-/* =========================================================================
-   5. ГРАНИ, UV, МЕШИ
-   ========================================================================= */
-const FACES = [
-  { n:[ 1, 0, 0], verts:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]], shade:0.82 }, // +X
-  { n:[-1, 0, 0], verts:[[0,0,1],[0,1,1],[0,1,0],[0,0,0]], shade:0.82 }, // -X
-  { n:[ 0, 1, 0], verts:[[0,1,1],[1,1,1],[1,1,0],[0,1,0]], shade:1.00 }, // +Y (верх)
-  { n:[ 0,-1, 0], verts:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]], shade:0.50 }, // -Y (низ)
-  { n:[ 0, 0, 1], verts:[[1,0,1],[1,1,1],[0,1,1],[0,0,1]], shade:0.68 }, // +Z
-  { n:[ 0, 0,-1], verts:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]], shade:0.68 }, // -Z
+const faceData = [
+  { dir: [1,0,0], corners: [[1,0,0],[1,1,0],[1,1,1],[1,0,1]], uvRow: 'side' },
+  { dir: [-1,0,0], corners: [[0,0,1],[0,1,1],[0,1,0],[0,0,0]], uvRow: 'side' },
+  { dir: [0,1,0], corners: [[0,1,1],[1,1,1],[1,1,0],[0,1,0]], uvRow: 'top' },
+  { dir: [0,-1,0], corners: [[0,0,0],[1,0,0],[1,0,1],[0,0,1]], uvRow: 'bottom' },
+  { dir: [0,0,1], corners: [[1,0,1],[1,1,1],[0,1,1],[0,0,1]], uvRow: 'side' },
+  { dir: [0,0,-1], corners: [[0,0,0],[0,1,0],[1,1,0],[1,0,0]], uvRow: 'side' }
 ];
 
-function pushFace(T, lx, ly, lz, wx, wy, wz, face, tile, shade, useAO){
-  const n = face.n, vs = face.verts;
-  const TS = 1/16;
-  const u0 = (tile % 16) * TS, v0 = Math.floor(tile / 16) * TS;
-  const u1 = u0 + TS, v1 = v0 + TS;
-  const U = [u0,v1, u0,v0, u1,v0, u1,v1];
-  const start = T.pos.length / 3;
-
-  let a1 = -1, a2 = -1;
-  if (useAO){
-    if (n[0] === 0) a1 = 0; else if (n[1] === 0) a1 = 1; else a1 = 2;
-    if (n[0] === 0 && n[1] === 0) a2 = 1;
-    else if (n[0] === 0 && n[2] === 0) a2 = 2;
-    else if (n[1] === 0 && n[2] === 0) a2 = 2;
-    else a2 = 2;
-  }
-
-  for (let i = 0; i < 4; i++){
-    const v = vs[i];
-    T.pos.push(lx + v[0], ly + v[1], lz + v[2]);
-    T.nor.push(n[0], n[1], n[2]);
-    T.uv.push(U[i*2], U[i*2+1]);
-
-    let ao = 1;
-    if (useAO){
-      const s1 = v[a1] === 0 ? -1 : 1;
-      const s2 = v[a2] === 0 ? -1 : 1;
-      let o1x=0,o1y=0,o1z=0,o2x=0,o2y=0,o2z=0;
-      if (a1===0) o1x=s1; else if (a1===1) o1y=s1; else o1z=s1;
-      if (a2===0) o2x=s2; else if (a2===1) o2y=s2; else o2z=s2;
-      const bx = wx + n[0], by = wy + n[1], bz = wz + n[2];
-      const q1 = isOpaque(getBlock(bx+o1x, by+o1y, bz+o1z)) ? 1 : 0;
-      const q2 = isOpaque(getBlock(bx+o2x, by+o2y, bz+o2z)) ? 1 : 0;
-      const qc = isOpaque(getBlock(bx+o1x+o2x, by+o1y+o2y, bz+o1z+o2z)) ? 1 : 0;
-      const lvl = (q1 && q2) ? 0 : (3 - (q1 + q2 + qc));
-      ao = 0.58 + lvl * 0.14;
+function buildChunkMesh(cx, cz) {
+  const pos = [], nor = [], uv = [], idx = [];
+  for (let x = 0; x < CHUNK_SIZE; x++) for (let z = 0; z < CHUNK_SIZE; z++) {
+    const wx = cx*CHUNK_SIZE + x, wz = cz*CHUNK_SIZE + z;
+    for (let y = 0; y < 30; y++) {
+      const id = getBlock(wx, y, wz); if (!id) continue;
+      const bDef = BLOCKS[id];
+      for (const f of faceData) {
+        const nId = getBlock(wx+f.dir[0], y+f.dir[1], wz+f.dir[2]);
+        if (nId && nId !== 9 && nId !== 8) continue;
+        const tile = bDef[f.uvRow] !== undefined ? bDef[f.uvRow] : bDef.all;
+        const tx = (tile % 4) / 4, ty = Math.floor(tile / 4) / 4, ts = 1 / 4;
+        const s = pos.length / 3;
+        for (let i = 0; i < 4; i++) {
+          const c = f.corners[i];
+          pos.push(wx+c[0], y+c[1], wz+c[2]); nor.push(...f.dir);
+          uv.push(tx + (i === 0 || i === 1 ? 0 : ts), ty + (i === 0 || i === 3 ? ts : 0));
+        }
+        idx.push(s, s+1, s+2, s, s+2, s+3);
+      }
     }
-    const c = shade * ao;
-    T.col.push(c, c, c);
   }
-  T.idx.push(start, start+1,
+  if (!pos.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.1 }));
+}
+
+function updateChunks(px, pz) {
+  const pcx = Math.floor(px/CHUNK_SIZE), pcz = Math.floor(pz/CHUNK_SIZE);
+  for (let dx = -RADIUS; dx <= RADIUS; dx++) for (let dz = -RADIUS; dz <= RADIUS; dz++) {
+    const cx = pcx+dx, cz = pcz+dz, key = `${cx},${cz}`;
+    if (!chunks.has(key)) {
+      for (let x = 0; x < CHUNK_SIZE; x++) for (let z = 0; z < CHUNK_SIZE; z++) {
+        const wx = cx*CHUNK_SIZE + x, wz = cz*CHUNK_SIZE + z;
+        const h = Math.floor(noise(wx, wz) * 20) + 5;
+        for (let y = 0; y < h; y++) setBlock(wx, y, wz, y === h-1 ? 1 : (y > h-4 ? 2 : 3));
+        if (h > 10 && h < 20 && Math.random() < 0.05) generateTree(wx, h, wz);
+      }
+      const mesh = buildChunkMesh(cx, cz);
+      chunks.set(key, mesh); if (mesh) scene.add(mesh);
+    }
+  }
+  for (const [key, mesh] of chunks) {
+    const [cx, cz] = key.split(',').map(Number);
+    if (Math.abs(cx - pcx) > RADIUS || Math.abs(cz - pcz) > RADIUS) {
+      if (mesh) scene.remove(mesh); chunks.delete(key);
+    }
+  }
+}
+
+const player = { pos: new THREE.Vector3(8, 30, 8), vel: new THREE.Vector3(), onGround: false, flying: false };
+
+function checkCollision() {
+  const p = player.pos, r = 0.3;
+  for (let x = Math.floor(p.x-r); x <= Math.floor(p.x+r); x++)
+    for (let y = Math.floor(p.y-1.6+0.1); y <= Math.floor(p.y+0.1); y++)
+      for (let z = Math.floor(p.z-r); z <= Math.floor(p.z+r); z++) {
+        const b = getBlock(x,y,z); if (b > 0 && b !== 8) return true;
+      }
+  return false;
+}
+
+function update(dt) {
+  if (!player.flying) player.vel.y -= 25 * dt;
+  const dir = new THREE.Vector3();
+  if (keys['KeyW']) dir.z -= 1; if (keys['KeyS']) dir.z += 1;
+  if (keys['KeyA']) dir.x -= 1; if (keys['KeyD']) dir.x += 1;
+  const speed = player.flying ? 15 : 5;
+  const fw = new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0), yaw);
+  const rt = new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0), yaw);
+  const move = new THREE.Vector3();
+  if (dir.length() > 0) move.copy(fw.multiplyScalar(-dir.z).add(rt.multiplyScalar(dir.x))).normalize().multiplyScalar(speed);
+  player.vel.x = move.x; player.vel.z = move.z;
+  if (keys['Space']) { if (player.flying) player.vel.y = speed; else if (player.onGround) player.vel.y = 8; }
+  if (player.flying && keys['ShiftLeft']) player.vel.y = -speed;
+  
+  const old = player.pos.clone();
+  player.pos.x += player.vel.x * dt; if (checkCollision()) player.pos.x = old.x;
+  player.pos.z += player.vel.z * dt; if (checkCollision()) player.pos.z = old.z;
+  player.pos.y += player.vel.y * dt;
+  if (checkCollision()) {
+    if (player.vel.y < 0) player.onGround = true;
+    player.pos.y = old.y; player.vel.y = 0;
+  } else player.onGround = false;
+  
+  camera.position.copy(player.pos); camera.position.y += 1.6;
+  camera.rotation.set(pitch, yaw, 0);
+  updateChunks(player.pos.x, player.pos.z);
+  if (conn && conn.open) conn.send({ type: 'pos', pos: player.pos.toArray() });
+}
+
+const raycaster = new THREE.Raycaster(); raycaster.far = 5;
+function getIntersect() {
+  raycaster.setFromCamera(new THREE.Vector2(0,0), camera);
+  const meshes = Array.from(chunks.values()).filter(m => m);
+  return raycaster.intersectObjects(meshes)[0];
+}
+
+function playSound(freq, dur) {
+  try {
+    const actx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = actx.createOscillator(), gain = actx.createGain();
+    osc.connect(gain); gain.connect(actx.destination);
+    osc.frequency.setValueAtTime(freq, actx.currentTime);
+    gain.gain.setValueAtTime(0.1, actx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, actx.currentTime + dur);
+    osc.start(); osc.stop(actx.currentTime + dur);
+  } catch(e){}
+}
+
+function rebuildChunkAround(x, z) {
+  const cx = Math.floor(x/CHUNK_SIZE), cz = Math.floor(z/CHUNK_SIZE);
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    const key = `${cx+dx},${cz+dz}`, mesh = chunks.get(key);
+    if (mesh) scene.remove(mesh);
+    const nm = buildChunkMesh(cx+dx, cz+dz);
+    chunks.set(key, nm); if (nm) scene.add(nm);
+  }
+}
+
+function breakBlock() {
+  const hit = getIntersect();
+  if (hit) {
+    const p = hit.point.clone().sub(hit.face.normal.clone().multiplyScalar(0.5));
+    const x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
+    if (y > 0) {
+      setBlock(x,y,z,0); rebuildChunkAround(x,z); playSound(150, 0.1);
+      if (conn && conn.open) conn.send({ type: 'block', x, y, z, id: 0 });
+    }
+  }
+}
+
+function placeBlock() {
+  const hit = getIntersect();
+  if (hit) {
+    const p = hit.point.clone().add(hit.face.normal.clone().multiplyScalar(0.5));
+    const x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
+    const coll = x >= player.pos.x-0.3 && x <= player.pos.x+0.3 && z >= player.pos.z-0.3 && z <= player.pos.z+0.3 && y >= player.pos.y-1.6 && y <= player.pos.y+0.1;
+    if (getBlock(x,y,z) === 0 && !coll) {
+      setBlock(x,y,z,currentBlock); rebuildChunkAround(x,z); playSound(300, 0.1);
+      if (conn && conn.open) conn.send({ type: 'block', x, y, z, id: currentBlock });
+    }
+  }
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now(), dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+  if (document.pointerLockElement === canvas || IS_MOBILE) update(dt);
+  renderer.render(scene, camera);
+}
+
+// Инициализация
+function init() {
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x87CEEB);
+  scene.fog = new THREE.Fog(0x87CEEB, 40, 80);
+  camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+  camera.rotation.order = 'YXZ'; scene.add(camera);
+  scene.add(new THREE.HemisphereLight(0xbfe3ff, 0x4a6b3a, 1.0));
+  const sun = new THREE.DirectionalLight(0xfff2d0, 0.8); sun.position.set(50, 100, 30); scene.add(sun);
+  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false });
+  renderer.setSize(innerWidth, innerHeight);
+  
+  window.addEventListener('resize', () => {
+    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'KeyF') player.flying = !player.flying;
+    if (e.code.startsWith('Digit')) {
+      const num = parseInt(e.code.replace('Digit',''));
+      if (num >= 1 && num <= 9) selectSlot(num-1);
+    }
+  });
+  window.addEventListener('keyup', e => keys[e.code] = false);
+
+  canvas.addEventListener('mousedown', e => {
+    if (document.pointerLockElement !== canvas) { canvas.requestPointerLock(); return; }
+    if (e.button === 0) breakBlock();
+    if (e.button === 2) placeBlock();
+  });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('mousemove', e => {
+    if (document.pointerLockElement === canvas) {
+      yaw -= e.movementX * 0.002;
+      pitch = Math.max(-Math.PI/2, Math.min(Math.PI/2, pitch - e.movementY * 0.002));
+    }
+  });
+
+  // Хотбар
+  const hotbar = document.getElementById('hotbar');
+  const blockIds = [1,2,3,4,5,6,7,8,9,10];
+  for (let i=0; i<blockIds.length; i++) {
+    const slot = document.createElement('div'); slot.className = 'slot' + (i===0 ? ' sel' : '');
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+    const b = BLOCKS[blockIds[i]];
+    const tile = b.all !== undefined ? b.all : (b.side !== undefined ? b.side : 0);
+    c.drawImage(texAtlas, (tile%4)*16, Math.floor(tile/4)*16, 16, 16, 0, 0, 32, 32);
+    slot.appendChild(cv); slot.onclick = () => selectSlot(i); hotbar.appendChild(slot);
+  }
+  
+  // Мобильное управление
+  if (IS_MOBILE) {
+    document.getElementById('joy').style.display = 'block';
+    document.getElementById('mBtns').style.display = 'grid';
+    const joy = document.getElementById('joy'), knob = document.getElementById('knob');
+    let jId = null, jStart = { x: 0, y: 0 };
+    joy.addEventListener('touchstart', e => { const t = e.changedTouches[0]; jId = t.identifier; jStart = { x: t.clientX, y: t.clientY }; });
+    joy.addEventListener('touchmove', e => {
+      for (const t of e.changedTouches) if (t.identifier === jId) {
+        let dx = t.clientX - jStart.x, dy = t.clientY - jStart.y, dist = Math.hypot(dx, dy);
+        if (dist > 40) { dx = dx/dist*40; dy = dy/dist*40; }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        keys['KeyW'] = dy < -10; keys['KeyS'] = dy > 10;
+        keys['KeyA'] = dx < -10; keys['KeyD'] = dx > 10;
+      }
+    });
+    joy.addEventListener('touchend', e => {
+      for (const t of e.changedTouches) if (t.identifier === jId) {
+        jId = null; knob.style.transform = 'translate(0,0)';
+        keys['KeyW'] = keys['KeyS'] = keys['KeyA'] = keys['KeyD'] = false;
+      }
+    });
+    let lId = null, lStart = { x: 0, y: 0 };
+    canvas.addEventListener('touchstart', e => {
+      for (const t of e.changedTouches) if (t.clientX > innerWidth/2) { lId = t.identifier; lStart = { x: t.clientX, y: t.clientY }; break; }
+    });
+    canvas.addEventListener('touchmove', e => {
+      for (const t of e.changedTouches) if (t.identifier === lId) {
+        yaw -= (t.clientX - lStart.x) * 0.005; pitch = Math.max(-Math.PI/2, Math.min(Math.PI/2, pitch - (t.clientY - lStart.y) * 0.005));
+        lStart = { x: t.clientX, y: t.clientY };
+      }
+    });
+    canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
+    document.getElementById('btnJump').ontouchstart = () => keys['Space'] = true;
+    document.getElementById('btnJump').ontouchend = () => keys['Space'] = false;
+    document.getElementById('btnBreak').ontouchstart = breakBlock;
+    document.getElementById('btnPlace').ontouchstart = placeBlock;
+    document.getElementById('btnFly').ontouchstart = () => player.flying = !player.flying;
+  }
+}
+
+let conn = null;
+const peerId = Math.random().toString(36).substring(2, 6).toUpperCase();
+function handleNetData(data) {
+  if (data.type === 'block') { setBlock(data.x, data.y, data.z, data.id); rebuildChunkAround(data.x, data.z); }
+  else if (data.type === 'pos') {
+    if (!window.remotePlayer) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.8, 0.6), new THREE.MeshLambertMaterial({ color: 0xff0000 }));
+      scene.add(m); window.remotePlayer = m;
+    }
+    window.remotePlayer.position.set(data.pos[0], data.pos[1]-1.6, data.pos[2]);
+  }
+}
+
+document.getElementById('btnPlay').onclick = () => {
+  document.getElementById('menu').style.display = 'none';
+  init(); updateChunks(player.pos.x, player.pos.z);
+  lastTime = performance.now(); animate();
+  if (!IS_MOBILE) canvas.requestPointerLock();
+};
+
+function selectSlot(i) {
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('sel'));
+  document.querySelectorAll('.slot')[i].classList.add('sel');
+  currentBlock = [1,2,3,4,5,6,7,8,9,10][i];
+}
+</script>
+</body>
+</html>
