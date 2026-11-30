@@ -3,22 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Minecraft</title>
+<title>Minecraft Online</title>
 <style>
   body{margin:0;overflow:hidden;background:#87CEEB;font-family:sans-serif;user-select:none;-webkit-user-select:none}
   #c{display:block;width:100vw;height:100vh;touch-action:none}
   #ui{position:fixed;inset:0;pointer-events:none;z-index:10}
   #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:24px;font-weight:bold;text-shadow:0 0 2px #000;opacity:.8}
   #hotbar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:#0008;border-radius:8px;pointer-events:auto}
-  .slot{width:40px;height:40px;border:2px solid #fff3;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .slot.sel{border-color:#fff;background:#fff2}
-  #menu{position:fixed;inset:0;background:#1d2b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;color:#fff;gap:20px}
-  button{padding:15px 40px;font-size:20px;border:none;border-radius:8px;background:#5aa64a;color:#fff;cursor:pointer;box-shadow:0 4px #24471d}
+  .slot{width:40px;height:40px;border:2px solid #fff3;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff1}
+  .slot.sel{border-color:#fff;background:#fff4;transform:scale(1.1)}
+  #menu{position:fixed;inset:0;background:#1d2b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;color:#fff;gap:15px}
+  button{padding:12px 30px;font-size:18px;border:none;border-radius:8px;background:#5aa64a;color:#fff;cursor:pointer;box-shadow:0 4px #24471d;transition:.1s}
   button:active{transform:translateY(4px);box-shadow:0 0 #24471d}
+  .blue{background:#4a86c8;box-shadow:0 4px #1c3a5c}
+  .blue:active{box-shadow:0 0 #1c3a5c}
+  input{padding:10px;border-radius:6px;border:2px solid #fff3;background:#0005;color:#fff;text-align:center;font-size:16px;width:100px;text-transform:uppercase;outline:none}
   #joy{position:absolute;left:20px;bottom:20px;width:100px;height:100px;border-radius:50%;background:#fff2;display:none;pointer-events:auto;touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff8}
   #mBtns{position:absolute;right:20px;bottom:20px;display:none;grid-template-columns:1fr 1fr;gap:10px;pointer-events:auto}
   #mBtns button{padding:15px;font-size:18px;border-radius:50%}
+  #mpInfo{font-size:14px;color:#8fd1ff;height:20px;}
 </style>
 </head>
 <body>
@@ -36,15 +40,19 @@
 </div>
 <div id="menu">
   <h1>MINECRAFT</h1>
-  <button id="btnPlay">ИГРАТЬ</button>
+  <button id="btnPlay" class="blue">ИГРАТЬ (Одиночная)</button>
+  <div style="display:flex; gap:10px; margin-top:10px;">
+    <button id="btnHost">Создать мир</button>
+    <input id="roomInput" maxlength="6" placeholder="КОД">
+    <button id="btnJoin" class="blue">Войти</button>
+  </div>
+  <div id="mpInfo"></div>
 </div>
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
-</script>
-<script type="module">
-import * as THREE from 'three';
 
+<!-- Классические скрипты без модулей (работают при открытии file://) -->
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const CHUNK_SIZE = 16, RADIUS = 3;
 let scene, camera, renderer, yaw = 0, pitch = 0, lastTime = 0;
@@ -52,6 +60,8 @@ let currentBlock = 1;
 const keys = {};
 const world = new Map();
 const chunks = new Map();
+
+// --- ГЕНЕРАЦИЯ ТЕКСТУР ---
 const texAtlas = document.createElement('canvas');
 texAtlas.width = texAtlas.height = 64;
 const ctx = texAtlas.getContext('2d');
@@ -66,7 +76,7 @@ function drawTex(id, colors) {
   }
 }
 drawTex(0, [[90,150,60]]); drawTex(1, [[130,90,60]]);
-for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) {
+for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) { // Трава сбоку
   const n = Math.random() * 20 - 10;
   ctx.fillStyle = `rgb(${90+n},${150+n},${60+n})`;
   ctx.fillRect(x, y, 1, 1);
@@ -74,7 +84,7 @@ for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) {
 drawTex(2, [[130,90,60]]); drawTex(3, [[120,120,120]]);
 drawTex(4, [[100,70,40]]); drawTex(5, [[150,110,70]]);
 drawTex(6, [[60,120,40]]); drawTex(7, [[220,210,160]]);
-drawTex(8, [[50,100,200]]); ctx.clearRect(16, 32, 16, 16);
+drawTex(8, [[50,100,200]]); drawTex(9, [[60,150,40]]);
 drawTex(10, [[170,130,80]]); drawTex(11, [[150,70,60]]);
 const tex = new THREE.CanvasTexture(texAtlas);
 tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
@@ -85,6 +95,7 @@ const BLOCKS = {
   7: { all: 7 }, 8: { all: 8 }, 9: { all: 9 }, 10: { all: 11 }
 };
 
+// --- МИР И БЛОКИ ---
 function getKey(x,y,z) { return `${x},${y},${z}`; }
 function getBlock(x,y,z) { return world.get(getKey(x,y,z)) || 0; }
 function setBlock(x,y,z,id) { if (id === 0) world.delete(getKey(x,y,z)); else world.set(getKey(x,y,z), id); }
@@ -157,11 +168,13 @@ function updateChunks(px, pz) {
   for (const [key, mesh] of chunks) {
     const [cx, cz] = key.split(',').map(Number);
     if (Math.abs(cx - pcx) > RADIUS || Math.abs(cz - pcz) > RADIUS) {
-      if (mesh) scene.remove(mesh); chunks.delete(key);
+      if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
+      chunks.delete(key);
     }
   }
 }
 
+// --- ИГРОК И ФИЗИКА ---
 const player = { pos: new THREE.Vector3(8, 30, 8), vel: new THREE.Vector3(), onGround: false, flying: false };
 
 function checkCollision() {
@@ -203,6 +216,7 @@ function update(dt) {
   if (conn && conn.open) conn.send({ type: 'pos', pos: player.pos.toArray() });
 }
 
+// --- ВЗАИМОДЕЙСТВИЕ ---
 const raycaster = new THREE.Raycaster(); raycaster.far = 5;
 function getIntersect() {
   raycaster.setFromCamera(new THREE.Vector2(0,0), camera);
@@ -210,9 +224,11 @@ function getIntersect() {
   return raycaster.intersectObjects(meshes)[0];
 }
 
+let actx;
 function playSound(freq, dur) {
   try {
-    const actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
     const osc = actx.createOscillator(), gain = actx.createGain();
     osc.connect(gain); gain.connect(actx.destination);
     osc.frequency.setValueAtTime(freq, actx.currentTime);
@@ -226,7 +242,7 @@ function rebuildChunkAround(x, z) {
   const cx = Math.floor(x/CHUNK_SIZE), cz = Math.floor(z/CHUNK_SIZE);
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     const key = `${cx+dx},${cz+dz}`, mesh = chunks.get(key);
-    if (mesh) scene.remove(mesh);
+    if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
     const nm = buildChunkMesh(cx+dx, cz+dz);
     chunks.set(key, nm); if (nm) scene.add(nm);
   }
@@ -257,16 +273,48 @@ function placeBlock() {
   }
 }
 
+// --- ОНЛАЙН ---
+let peer = null, conn = null;
+function handleNetData(data) {
+  if (data.type === 'block') { setBlock(data.x, data.y, data.z, data.id); rebuildChunkAround(data.x, data.z); }
+  else if (data.type === 'pos') {
+    if (!window.remotePlayer) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.8, 0.6), new THREE.MeshLambertMaterial({ color: 0xff0000 }));
+      scene.add(m); window.remotePlayer = m;
+    }
+    window.remotePlayer.position.set(data.pos[0], data.pos[1]-1.6, data.pos[2]);
+  }
+}
+document.getElementById('btnHost').onclick = () => {
+  const room = document.getElementById('roomInput').value.toUpperCase() || 'ROOM';
+  peer = new Peer('MCMOD_' + room);
+  peer.on('open', id => document.getElementById('mpInfo').innerText = 'Ожидание... Код: ' + room);
+  peer.on('connection', c => {
+    conn = c;
+    document.getElementById('mpInfo').innerText = 'Игрок подключился!';
+    conn.on('data', handleNetData);
+  });
+};
+document.getElementById('btnJoin').onclick = () => {
+  const room = document.getElementById('roomInput').value.toUpperCase();
+  peer = new Peer();
+  peer.on('open', id => {
+    conn = peer.connect('MCMOD_' + room);
+    conn.on('open', () => document.getElementById('mpInfo').innerText = 'Подключено!');
+    conn.on('data', handleNetData);
+  });
+};
+
+// --- ЗАПУСК ---
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now(), dt = Math.min((now - lastTime) / 1000, 0.1);
   lastTime = now;
-  if (document.pointerLockElement === canvas || IS_MOBILE) update(dt);
+  if (document.pointerLockElement === document.getElementById('c') || IS_MOBILE) update(dt);
   renderer.render(scene, camera);
 }
 
-// Инициализация
-function init() {
+function initGame() {
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x87CEEB);
   scene.fog = new THREE.Fog(0x87CEEB, 40, 80);
   camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
@@ -291,6 +339,7 @@ function init() {
   });
   window.addEventListener('keyup', e => keys[e.code] = false);
 
+  const canvas = document.getElementById('c');
   canvas.addEventListener('mousedown', e => {
     if (document.pointerLockElement !== canvas) { canvas.requestPointerLock(); return; }
     if (e.button === 0) breakBlock();
@@ -358,31 +407,21 @@ function init() {
   }
 }
 
-let conn = null;
-const peerId = Math.random().toString(36).substring(2, 6).toUpperCase();
-function handleNetData(data) {
-  if (data.type === 'block') { setBlock(data.x, data.y, data.z, data.id); rebuildChunkAround(data.x, data.z); }
-  else if (data.type === 'pos') {
-    if (!window.remotePlayer) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.8, 0.6), new THREE.MeshLambertMaterial({ color: 0xff0000 }));
-      scene.add(m); window.remotePlayer = m;
-    }
-    window.remotePlayer.position.set(data.pos[0], data.pos[1]-1.6, data.pos[2]);
-  }
-}
-
-document.getElementById('btnPlay').onclick = () => {
-  document.getElementById('menu').style.display = 'none';
-  init(); updateChunks(player.pos.x, player.pos.z);
-  lastTime = performance.now(); animate();
-  if (!IS_MOBILE) canvas.requestPointerLock();
-};
-
 function selectSlot(i) {
   document.querySelectorAll('.slot').forEach(s => s.classList.remove('sel'));
   document.querySelectorAll('.slot')[i].classList.add('sel');
   currentBlock = [1,2,3,4,5,6,7,8,9,10][i];
 }
+
+// Кнопка старта
+document.getElementById('btnPlay').onclick = () => {
+  document.getElementById('menu').style.display = 'none';
+  initGame();
+  updateChunks(player.pos.x, player.pos.z);
+  lastTime = performance.now();
+  animate();
+  if (!IS_MOBILE) document.getElementById('c').requestPointerLock();
+};
 </script>
 </body>
 </html>
