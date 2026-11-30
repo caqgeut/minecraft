@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Minecraft Online</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:'Segoe UI',system-ui,sans-serif;color:#fff}
+  #c{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+  #crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff;opacity:.75;pointer-events:none;text-shadow:0 0 3px #000;z-index:5;font-weight:bold}
+
+  #hud{position:fixed;left:10px;top:10px;font-size:12px;line-height:1.5;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px;z-index:6;pointer-events:none;font-variant-numeric:tabular-nums}
+
+  #hotbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:rgba(0,0,0,.4);border-radius:10px;z-index:8;backdrop-filter:blur(4px)}
+  .slot{width:44px;height:44px;border:2px solid rgba(255,255,255,.25);border-radius:6px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.12s}
+  .slot canvas{width:34px;height:34px;image-rendering:pixelated;pointer-events:none}
+  .slot.sel{border-color:#fff;background:rgba(255,255,255,.28);transform:scale(1.08)}
+
+  #mobile{display:none}
+  #joy{position:fixed;left:24px;bottom:80px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);z-index:9;touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid rgba(255,255,255,.7)}
+  #btns{position:fixed;right:18px;bottom:80px;display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:9}
+  #btns button{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font-size:24px;line-height:1;touch-action:none;backdrop-filter:blur(4px)}
+  #btns button:active{background:rgba(255,255,255,.35)}
+
+  #menu{position:fixed;inset:0;background:linear-gradient(160deg,#1d2b3a,#0d141c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:50;padding:20px;overflow-y:auto}
+  #menu h1{font-size:clamp(26px,7vw,52px);letter-spacing:2px;text-shadow:0 0 24px #4fa3ff88,4px 4px 0 #0006;margin-bottom:4px;text-align:center}
+  #menu p{opacity:.65;font-size:13px;text-align:center;max-width:460px;line-height:1.6}
+  .btn{padding:14px 34px;font-size:17px;font-weight:600;border:none;border-radius:10px;cursor:pointer;
+       background:linear-gradient(#5aa64a,#3d7a31);color:#fff;box-shadow:0 4px 0 #24471d,0 6px 18px #0006;transition:.1s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #24471d}
+  .btn.blue{background:linear-gradient(#4a86c8,#2f5e94);box-shadow:0 4px 0 #1c3a5c,0 6px 18px #0006}
+  .btn.blue:active{box-shadow:0 1px 0 #1c3a5c}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+  input{width:150px;padding:12px;border-radius:9px;border:2px solid #ffffff33;background:#00000055;color:#fff;font-size:16px;text-align:center;letter-spacing:3px;text-transform:uppercase;outline:none}
+  input:focus{border-color:#4fa3ff}
+  #mpInfo{font-size:13px;color:#8fd1ff;min-height:18px;text-align:center}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="crosshair" class="hidden">+</div>
+<div id="hud" class="hidden"></div>
+<div id="hotbar" class="hidden"></div>
+
+<div id="mobile" class="hidden">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <div id="btns">
+    <button id="btnJump">⤒</button>
+    <button id="btnFly">✈</button>
+    <button id="btnBreak">⛏</button>
+    <button id="btnPlace">▣</button>
+  </div>
+</div>
+
+<div id="menu">
+  <h1>MINECRAFT ONLINE</h1>
+  <p>WASD — движение · Мышь — обзор · ЛКМ — сломать · ПКМ — поставить · Пробел — прыжок · Shift — бег · F — полёт · 1-9 — блоки</p>
+  <div class="row"><button class="btn" id="btnPlay">ИГРАТЬ</button></div>
+  <div class="row">
+    <button class="btn blue" id="btnHost">Создать онлайн-мир</button>
+    <input id="roomInput" maxlength="4" placeholder="КОД">
+    <button class="btn blue" id="btnJoin">Войти</button>
+  </div>
+  <div id="mpInfo"></div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* =========================================================================
+   1. КОНСТАНТЫ И БЛОКИ
+   ========================================================================= */
+const CHUNK = 16, HEIGHT = 64, SEA = 22;
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+let RENDER_DIST = IS_MOBILE ? 3 : 4;
+let AO_ON = !IS_MOBILE;
+
+const B = { GRASS:1, DIRT:2, STONE:3, COBBLE:4, SAND:5, WATER:6, LOG:7, LEAVES:8,
+            PLANKS:9, GLASS:10, BEDROCK:11, SNOW:12, BRICK:13, GRAVEL:14 };
+
+const BLOCK = {
+  [B.GRASS]:  { top:0, bottom:2, side:1 },
+  [B.DIRT]:   { all:2 },
+  [B.STONE]:  { all:3 },
+  [B.COBBLE]: { all:4 },
+  [B.SAND]:   { all:5 },
+  [B.WATER]:  { all:6 },
+  [B.LOG]:    { top:8, bottom:8, side:7 },
+  [B.LEAVES]: { all:9 },
+  [B.PLANKS]: { all:10 },
+  [B.GLASS]:  { all:11 },
+  [B.BEDROCK]:{ all:12 },
+  [B.SNOW]:   { all:13 },
+  [B.BRICK]:  { all:14 },
+  [B.GRAVEL]: { all:15 },
+};
+
+const isOpaque = id => id !== 0 && id !== B.WATER && id !== B.GLASS;
+const isSolid  = id => id !== 0 && id !== B.WATER;
+
+/* =========================================================================
+   2. ХЕШИ И ШУМ
+   ========================================================================= */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+function hash2(x, y, s){
+  let h = Math.imul(x|0, 0x27d4eb2d) ^ Math.imul(y|0, 0x165667b1) ^ Math.imul(s|0, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function hash3(x, y, z, s){
+  let h = Math.imul(x|0, 0x27d4eb2d) ^ Math.imul(y|0, 0x165667b1) ^ Math.imul(z|0, 0x2545f491) ^ Math.imul(s|0, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+const smooth = t => t*t*(3-2*t);
+
+function noise2(x, y, s){
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const u = smooth(x - xi), v = smooth(y - yi);
+  const a = hash2(xi, yi, s),   b = hash2(xi+1, yi, s);
+  const c = hash2(xi, yi+1, s), d = hash2(xi+1, yi+1, s);
+  return (a*(1-u)+b*u)*(1-v) + (c*(1-u)+d*u)*v;
+}
+function fbm2(x, y, s, oct){
+  let v = 0, amp = 0.5, f = 1, norm = 0;
+  for (let i = 0; i < oct; i++){ v += amp * noise2(x*f, y*f, s + i*37); norm += amp; f *= 2; amp *= 0.5; }
+  return v / norm;
+}
+function noise3(x, y, z, s){
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const u = smooth(x-xi), v = smooth(y-yi), w = smooth(z-zi);
+  const c000 = hash3(xi,yi,zi,s),       c100 = hash3(xi+1,yi,zi,s);
+  const c010 = hash3(xi,yi+1,zi,s),     c110 = hash3(xi+1,yi+1,zi,s);
+  const c001 = hash3(xi,yi,zi+1,s),     c101 = hash3(xi+1,yi,zi+1,s);
+  const c011 = hash3(xi,yi+1,zi+1,s),   c111 = hash3(xi+1,yi+1,zi+1,s);
+  const x00 = c000*(1-u)+c100*u, x10 = c010*(1-u)+c110*u;
+  const x01 = c001*(1-u)+c101*u, x11 = c011*(1-u)+c111*u;
+  const y0 = x00*(1-v)+x10*v, y1 = x01*(1-v)+x11*v;
+  return y0*(1-w)+y1*w;
+}
+
+/* =========================================================================
+   3. ПРОЦЕДУРНЫЕ ТЕКСТУРЫ (АТЛАС 256x256 = 16x16 тайлов по 16px)
+   ========================================================================= */
+let atlasCanvas = null;
+function makeAtlas(){
+  const S = 16, N = 16;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S * N;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const rnd = mulberry32(1337);
+
+  const px = (x, y, r, g, b, a=255) => {
+    ctx.fillStyle = `rgba(${r|0},${g|0},${b|0},${a/255})`;
+    ctx.fillRect(x, y, 1, 1);
+  };
+  const at = i => [ (i % N) * S, Math.floor(i / N) * S ];
+  const tile = (i, fn) => { const [ox, oy] = at(i); fn(ox, oy); };
+
+  // 0 — трава сверху
+  tile(0, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*34; px(ox+x,oy+y, 92+n, 154+n, 62+n); } });
+  // 1 — трава сбоку
+  tile(1, (ox, oy) => {
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+      const n = (rnd()-0.5)*26;
+      if (y < 4 + (rnd()*2|0)) px(ox+x,oy+y, 92+n, 154+n, 62+n);
+      else px(ox+x,oy+y, 134+n, 96+n, 66+n);
+    }
+  });
+  // 2 — земля
+  tile(2, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*30; px(ox+x,oy+y, 132+n, 94+n, 64+n); } });
+  // 3 — камень
+  tile(3, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*34; px(ox+x,oy+y, 128+n, 128+n, 130+n); } });
+  // 4 — булыжник
+  tile(4, (ox, oy) => {
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*44; px(ox+x,oy+y, 118+n, 118+n, 120+n); }
+    for (let i=0;i<16;i++){
+      const sx = rnd()*S|0, sy = rnd()*S|0, w = 2+(rnd()*3|0), h = 2+(rnd()*2|0);
+      for (let y=0;y<h;y++) for (let x=0;x<w;x++){
+        const d = (rnd()-0.5)*30;
+        px(ox+(sx+x)%S, oy+(sy+y)%S, 150+d, 150+d, 152+d);
+      }
+    }
+  });
+  // 5 — песок
+  tile(5, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*22; px(ox+x,oy+y, 222+n, 208+n, 158+n); } });
+  // 6 — вода
+  tile(6, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*20; px(ox+x,oy+y, 48+n, 108+n, 200+n); } });
+  // 7 — бревно сбоку
+  tile(7, (ox, oy) => {
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+      const n = (rnd()-0.5)*22 + Math.sin(x*1.7)*10;
+      px(ox+x,oy+y, 106+n, 76+n, 44+n);
+    }
+  });
+  // 8 — бревно сверху (годовые кольца)
+  tile(8, (ox, oy) => {
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+      const d = Math.hypot(x-7.5, y-7.5);
+      const ring = Math.sin(d*2.2) * 14;
+      const n = (rnd()-0.5)*14;
+      px(ox+x,oy+y, 150+ring+n, 116+ring+n, 74+ring+n);
+    }
+  });
+  // 9 — листва
+  tile(9, (ox, oy) => {
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+      const n = (rnd()-0.5)*50;
+      const dark = rnd() < 0.18 ? -30 : 0;
+      px(ox+x,oy+y, 62+n+dark, 122+n+dark, 46+n+dark);
+    }
+  });
+  // 10 — доски
+  tile(10, (ox, oy) => {
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+      const n = (rnd()-0.5)*16;
+      const line = (y % 5 === 0) ? -34 : 0;
+      px(ox+x,oy+y, 178+n+line, 140+n+line, 84+n+line);
+    }
+  });
+  // 11 — стекло
+  tile(11, (ox, oy) => {
+    ctx.clearRect(ox, oy, S, S);
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+      const edge = (x===0||y===0||x===S-1||y===S-1);
+      if (edge) px(ox+x,oy+y, 205, 232, 245, 190);
+      else if ((x+y)%9===0 || (x+y)%13===0) px(ox+x,oy+y, 220, 245, 255, 60);
+      else px(ox+x,oy+y, 200, 235, 250, 18);
+    }
+  });
+  // 12 — бедрок
+  tile(12, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*60; px(ox+x,oy+y, 60+n, 60+n, 64+n); } });
+  // 13 — снег
+  tile(13, (ox, oy) => { for (let y=0;y<S;y++) for (let x=0;x<S;x++){ const n=(rnd()-0.5)*16; px(ox+x,oy+y, 244+n, 248+n, 255+n); } });
+  // 14 — кирпич
+  tile(14, (ox, oy) => {
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+      const row = (y / 4) | 0;
+      const off = (row % 2) * 4;
+      const mortar = (y % 4 === 0) || ((x + off) % 8 === 0);
+      const n = (rnd()-0.5)*18;
+      if (mortar) px(ox+x,oy+y, 200+n, 196+n, 190+n);
+      else px(ox+x,oy+y, 158+n, 74+n, 60+n);
+    }
+  });
+  // 15 — гравий
+  tile(15, (ox, oy) => {
+    for (let y=0;y<S;y++) for (let x=0;x<S;x++){
+      const n = (rnd()-0.5)*70;
+      const base = 120 + n;
+      px(ox+x,oy+y, base, base*0.96, base*0.9);
+    }
+  });
+
+  return cv;
+}
+
+/* =========================================================================
+   4. СЦЕНА, КАМЕРА, СВЕТ
+   ========================================================================= */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.08, 800);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x4a6b3a, 0.95);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2d0, 0.85);
+sun.position.set(60, 120, 40);
+scene.add(sun);
+
+atlasCanvas = makeAtlas();
+const atlas = new THREE.CanvasTexture(atlasCanvas);
+atlas.magFilter = THREE.NearestFilter;
+atlas.minFilter = THREE.NearestFilter;
+atlas.generateMipmaps = false;
+atlas.colorSpace = THREE.SRGBColorSpace;
+
+const matOpaque = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true });
+const matTrans  = new THREE.MeshLambertMaterial({
+  map: atlas, vertexColors: true, transparent: true, opacity: 0.75,
+  depthWrite: false, side: THREE.DoubleSide
+});
+
+/* =========================================================================
+   5. ГРАНИ, UV, МЕШИ
+   ========================================================================= */
+const FACES = [
+  { n:[ 1, 0, 0], verts:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]], shade:0.82 }, // +X
+  { n:[-1, 0, 0], verts:[[0,0,1],[0,1,1],[0,1,0],[0,0,0]], shade:0.82 }, // -X
+  { n:[ 0, 1, 0], verts:[[0,1,1],[1,1,1],[1,1,0],[0,1,0]], shade:1.00 }, // +Y (верх)
+  { n:[ 0,-1, 0], verts:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]], shade:0.50 }, // -Y (низ)
+  { n:[ 0, 0, 1], verts:[[1,0,1],[1,1,1],[0,1,1],[0,0,1]], shade:0.68 }, // +Z
+  { n:[ 0, 0,-1], verts:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]], shade:0.68 }, // -Z
+];
+
+function pushFace(T, lx, ly, lz, wx, wy, wz, face, tile, shade, useAO){
+  const n = face.n, vs = face.verts;
+  const TS = 1/16;
+  const u0 = (tile % 16) * TS, v0 = Math.floor(tile / 16) * TS;
+  const u1 = u0 + TS, v1 = v0 + TS;
+  const U = [u0,v1, u0,v0, u1,v0, u1,v1];
+  const start = T.pos.length / 3;
+
+  let a1 = -1, a2 = -1;
+  if (useAO){
+    if (n[0] === 0) a1 = 0; else if (n[1] === 0) a1 = 1; else a1 = 2;
+    if (n[0] === 0 && n[1] === 0) a2 = 1;
+    else if (n[0] === 0 && n[2] === 0) a2 = 2;
+    else if (n[1] === 0 && n[2] === 0) a2 = 2;
+    else a2 = 2;
+  }
+
+  for (let i = 0; i < 4; i++){
+    const v = vs[i];
+    T.pos.push(lx + v[0], ly + v[1], lz + v[2]);
+    T.nor.push(n[0], n[1], n[2]);
+    T.uv.push(U[i*2], U[i*2+1]);
+
+    let ao = 1;
+    if (useAO){
+      const s1 = v[a1] === 0 ? -1 : 1;
+      const s2 = v[a2] === 0 ? -1 : 1;
+      let o1x=0,o1y=0,o1z=0,o2x=0,o2y=0,o2z=0;
+      if (a1===0) o1x=s1; else if (a1===1) o1y=s1; else o1z=s1;
+      if (a2===0) o2x=s2; else if (a2===1) o2y=s2; else o2z=s2;
+      const bx = wx + n[0], by = wy + n[1], bz = wz + n[2];
+      const q1 = isOpaque(getBlock(bx+o1x, by+o1y, bz+o1z)) ? 1 : 0;
+      const q2 = isOpaque(getBlock(bx+o2x, by+o2y, bz+o2z)) ? 1 : 0;
+      const qc = isOpaque(getBlock(bx+o1x+o2x, by+o1y+o2y, bz+o1z+o2z)) ? 1 : 0;
+      const lvl = (q1 && q2) ? 0 : (3 - (q1 + q2 + qc));
+      ao = 0.58 + lvl * 0.14;
+    }
+    const c = shade * ao;
+    T.col.push(c, c, c);
+  }
+  T.idx.push(start, start+1,
